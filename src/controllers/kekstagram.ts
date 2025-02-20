@@ -1,15 +1,27 @@
 import { StatusCodes } from 'http-status-codes';
 import { KEKSTAGRAM_URL } from '../constants/common';
 import { Request, Response } from 'express';
-import { createJWT } from '../utils/auth';
+import { Picture } from '../types/kekstagram/common';
+// import { createJWT } from '../utils/auth';
 
 const getRootHandler = async (request: Request, response: Response) => {
   const rawResult = await fetch(KEKSTAGRAM_URL);
-  const result = await rawResult.json();
+  const result: Picture[] = await rawResult.json();
 
-  console.log(createJWT());
+  const transformedResult = result.map((picture) => {
+    return {
+      userId: '',
+      id: picture.id,
+      url: 'http://localhost:9666/kekstagram/pictures/1.jpg',
+      likes: picture.likes,
+      comments: picture.comments,
+      description: picture.description,
+    };
+  });
 
-  response.status(StatusCodes.OK).json(result);
+  // console.log(createJWT());
+
+  response.status(StatusCodes.OK).json(transformedResult);
 };
 
 export { getRootHandler };
