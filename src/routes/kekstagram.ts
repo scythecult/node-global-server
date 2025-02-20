@@ -1,7 +1,7 @@
 import express, { Router } from 'express';
-import { AppRoute, KekstagramFilePath } from '../constants/common';
-import { getRootHandler } from '../controllers/kekstagram';
-import { getRootToSrcPath } from '../utils/path';
+import { AppRoute, KekstagramFilePath } from '../constants/common.ts';
+import { getRootHandler } from '../controllers/kekstagram.ts';
+import { getRootToSrcPath } from '../utils/path.ts';
 
 const kekstagramRouter = Router();
 

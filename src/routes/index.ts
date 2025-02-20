@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { indexHandler } from '../controllers';
 import { AppRoute } from '../constants/common';
+import { indexHandler } from '../controllers';
 
 const apiRouter = Router();
 

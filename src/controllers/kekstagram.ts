@@ -1,8 +1,7 @@
+import type { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { KEKSTAGRAM_URL } from '../constants/common';
-import { Request, Response } from 'express';
-import { Picture } from '../types/kekstagram/common';
-// import { createJWT } from '../utils/auth';
+import type { Picture } from '../types/kekstagram/common';
 
 const getRootHandler = async (request: Request, response: Response) => {
   const rawResult = await fetch(KEKSTAGRAM_URL);
