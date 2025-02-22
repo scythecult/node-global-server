@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon --import dotenv/config ./src/index.ts ",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test:unit": "vitest run",
+    "test:dev": "vitest"
   },
   "author": "Ale Scythecult Shov",
   "license": "ISC",
@@ -18,8 +19,8 @@
     "@types/jsonwebtoken": "^9.0.8",
     "@types/morgan": "^1.9.9",
     "@types/node": "^22.12.0",
+    "@vitest/eslint-plugin": "^1.1.32-beta.1",
     "eslint": "^9.20.1",
-    "eslint-plugin-jest": "^28.11.0",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-unused-imports": "^4.1.4",
     "globals": "^16.0.0",
@@ -27,7 +28,8 @@
     "prisma": "^6.3.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
-    "typescript-eslint": "^8.24.1"
+    "typescript-eslint": "^8.24.1",
+    "vitest": "^3.0.6"
   },
   "dependencies": {
     "@prisma/client": "^6.3.0",

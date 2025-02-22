@@ -1,6 +1,6 @@
 import pluginJs from '@eslint/js';
 import stylisticJs from '@stylistic/eslint-plugin-js';
-import eslintPluginJest from 'eslint-plugin-jest';
+import eslintPluginVitest from '@vitest/eslint-plugin';
 import eslintPluginSimpleImportSort from 'eslint-plugin-simple-import-sort';
 import eslintPluginUnusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
@@ -15,7 +15,7 @@ export default tseslint.config(
       '@stylistic/js': stylisticJs,
       'unused-imports': eslintPluginUnusedImports,
       'simple-import-sort': eslintPluginSimpleImportSort,
-      jest: eslintPluginJest,
+      vitest: eslintPluginVitest,
     },
   },
 
@@ -29,9 +29,12 @@ export default tseslint.config(
 
   {
     // files config applies to
-    files: ['**/*.{js,mjs,cjs,ts}'],
+    files: ['**/*.{js,mjs,cjs,ts}', 'tests/**'],
 
     rules: {
+      ...eslintPluginVitest.configs.recommended.rules,
+      'vitest/max-nested-describe': ['error', { max: 3 }],
+
       // no-console statements
       'no-console': [
         'error',
