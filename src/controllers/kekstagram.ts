@@ -11,7 +11,7 @@ const getRootHandler = async (request: Request, response: Response) => {
     return {
       userId: '',
       id: picture.id,
-      url: 'http://localhost:9666/kekstagram/pictures/1.jpg',
+      url: 'http://localhost:9666/api/v1/kekstagram/pictures/1.jpg',
       likes: picture.likes,
       comments: picture.comments,
       description: picture.description,

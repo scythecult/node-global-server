@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express, { json, urlencoded } from 'express';
 import morgan from 'morgan';
-import { App, AppRoute } from './constants/common';
+import { App, AppApiVersionSegment, AppRoute } from './constants/common';
 import { apiRouter } from './routes/index';
 import { kekstagramRouter } from './routes/kekstagram';
 
@@ -14,7 +14,11 @@ app.use(urlencoded({ extended: true }));
 app.use(morgan('dev'));
 
 app.get(AppRoute.ROOT, apiRouter);
-app.use(AppRoute.KEKSTAGRAM, kekstagramRouter);
+// TODO To acces to certain api-route need to be authorized
+// TODO Add auth route
+// TODO Extend to multiple sites [kekstagram, keksobooking, ...]
+
+app.use(`${AppApiVersionSegment.V1_API}${AppRoute.KEKSTAGRAM}`, kekstagramRouter);
 
 app.listen(App.GATEWAY_PORT, () => {
   console.info(`Server listening on port ${App.GATEWAY_PORT}`);
