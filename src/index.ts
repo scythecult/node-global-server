@@ -1,5 +1,5 @@
 import cors from 'cors';
-import express, { json, urlencoded } from 'express';
+import express, { json, type Request, type Response, urlencoded } from 'express';
 import morgan from 'morgan';
 import { App, AppApiVersionSegment, AppRoute } from './constants/common';
 import { apiRouter } from './routes/index';
@@ -19,6 +19,11 @@ app.get(AppRoute.ROOT, apiRouter);
 // TODO Extend to multiple sites [kekstagram, keksobooking, ...]
 
 app.use(`${AppApiVersionSegment.V1_API}${AppRoute.KEKSTAGRAM}`, kekstagramRouter);
+
+// TODO Add error handler
+app.use('*', (request: Request, response: Response) => {
+  response.status(404).json({ message: 'Not found' });
+});
 
 app.listen(App.GATEWAY_PORT, () => {
   console.info(`Server listening on port ${App.GATEWAY_PORT}`);
