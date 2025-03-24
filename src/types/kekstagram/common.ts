@@ -13,3 +13,12 @@ export type Publication = {
   description: string;
   isLiked: boolean;
 };
+
+export type User = {
+  id: ReturnType<typeof crypto.randomUUID>;
+  name: string;
+  email: string;
+  password: string;
+  avatar: string;
+  subscribedUsers: string[];
+};

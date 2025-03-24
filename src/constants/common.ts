@@ -5,14 +5,15 @@ export const App = {
 export const AppRoute = {
   ROOT: '/',
   KEKSTAGRAM: '/kekstagram',
-  LIKE: '/like',
+  LIKES: '/likes',
   USER: '/user',
   COMMENTS: '/comments',
+  PUBLICATIONS: '/publications',
 };
 
 export const AppDataRoute = {
   DATA: '/data',
-  PUBLICATIONS: '/pictures',
+  PICTURES: '/pictures',
 };
 
 export const AppApiVersionSegment = {
@@ -23,7 +24,6 @@ export const AppApiVersionSegment = {
 // TODO Придумать как организовать сервисы
 export const KEKSTAGRAM_URL = 'https://25.javascript.htmlacademy.pro/kekstagram/data';
 
-// TODO Переименовать в publications
 export const KekstagramFilePath = {
   PICTURES: '/data/kekstagram/pictures',
   STATIC: '/data/kekstagram/static',
