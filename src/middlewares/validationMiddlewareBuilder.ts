@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { ZodError } from 'zod';
-import type { StrictZodObject } from '../types/kekstagram/zod';
+import type { StrictZodObject } from '../types/photorama/zod';
 import { parseWithSchema } from '../utils/zod';
 
 type ValidationMiddlewareOptions = {

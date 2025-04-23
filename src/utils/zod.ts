@@ -1,5 +1,5 @@
 import { ZodIssueCode } from 'zod';
-import type { StrictZodObject } from '../types/kekstagram/zod';
+import type { StrictZodObject } from '../types/photorama/zod';
 
 export type ParseWithSchema = {
   data: unknown;

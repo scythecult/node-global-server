@@ -1,6 +1,6 @@
-import { KEKSTAGRAM_URL } from '../constants/common';
-import type { CommentPayload, LikePayload } from '../schemas/kekstagram/schemas';
-import type { Publication, User } from '../types/kekstagram/common';
+import { PHOTORAMA_URL } from '../constants/common';
+import type { CommentPayload, LikePayload } from '../schemas/photorama/schemas';
+import type { Publication, User } from '../types/photorama/common';
 
 export type DataBase = {
   publications: Publication[];
@@ -11,6 +11,8 @@ export type DataBase = {
   setUsers: (users: User[]) => void;
   createComment: (commentPayload: CommentPayload) => Promise<Publication[]>;
   updatePublicationLikeStatus: (likePayload: LikePayload) => Promise<Publication[]>;
+  getUserByEmail: (email: string) => User | undefined;
+  createUser: ({ password, email }: { password: string; email: string }) => void;
 };
 
 const DB: DataBase = {
@@ -18,7 +20,7 @@ const DB: DataBase = {
   users: [
     {
       id: crypto.randomUUID(),
-      name: 'UsernameUsernameUsername',
+      name: '',
       email: 'check@gmail.net',
       password: '1234',
       avatar: '/',
@@ -34,8 +36,20 @@ const DB: DataBase = {
     },
   ],
 
+  getUserByEmail(email: string) {
+    return this.users.find((user) => user.email === email);
+  },
+
+  createUser({ password, email }: { password: string; email: string }) {
+    this.users.push({
+      id: crypto.randomUUID(),
+      email,
+      password,
+    });
+  },
+
   async getPublications() {
-    const rawResult = await fetch(KEKSTAGRAM_URL);
+    const rawResult = await fetch(PHOTORAMA_URL);
     const result: Publication[] = await rawResult.json();
 
     this.publications = this.publications.length
@@ -45,11 +59,11 @@ const DB: DataBase = {
             userId: '',
             id: picture.id,
             isLiked: false,
-            url: 'http://localhost:9666/api/v1/kekstagram/pictures/1.jpg',
+            url: 'http://localhost:9666/photorama/api/v1/pictures/1.jpg',
             likes: picture.likes,
             comments: picture.comments.map((comment) => ({
               ...comment,
-              avatar: 'http://localhost:9666/api/v1/kekstagram/pictures/1.jpg',
+              avatar: 'http://localhost:9666/photorama/api/v1/pictures/1.jpg',
             })),
             description: picture.description,
           };
@@ -75,16 +89,18 @@ const DB: DataBase = {
     if (currentPublicationIndex !== -1 && currentUser && currentUser.id) {
       const { avatar, name } = currentUser;
 
-      const newComment = {
-        id: crypto.randomUUID(),
-        message,
-        avatar,
-        name,
-      };
-      const currentPublication = this.publications[currentPublicationIndex];
-      currentPublication.comments.push(newComment);
+      if (avatar && name) {
+        const newComment = {
+          id: crypto.randomUUID(),
+          message,
+          avatar,
+          name,
+        };
+        const currentPublication = this.publications[currentPublicationIndex];
+        currentPublication.comments.push(newComment);
 
-      this.publications[currentPublicationIndex] = currentPublication;
+        this.publications[currentPublicationIndex] = currentPublication;
+      }
     }
 
     return this.publications;
@@ -94,12 +110,12 @@ const DB: DataBase = {
       let newPublication = {
         userId: '',
         id: picture.id,
-        url: 'http://localhost:9666/api/v1/kekstagram/pictures/1.jpg',
+        url: 'http://localhost:9666/photorama/api/v1/pictures/1.jpg',
         isLiked: picture.isLiked,
         likes: picture.likes,
         comments: picture.comments.map((comment) => ({
           ...comment,
-          avatar: 'http://localhost:9666/api/v1/kekstagram/pictures/1.jpg',
+          avatar: 'http://localhost:9666/photorama/api/v1/pictures/1.jpg',
         })),
         description: picture.description,
       };

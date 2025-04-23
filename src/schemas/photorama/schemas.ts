@@ -30,3 +30,10 @@ export const routeParamsSchema = z.strictObject({
 });
 
 export type RouteParams = z.infer<typeof routeParamsSchema>;
+
+export const userSignupSchema = z.strictObject({
+  email: z.string(),
+  password: z.string(),
+});
+
+export type UserSignupPayload = z.infer<typeof userSignupSchema>;

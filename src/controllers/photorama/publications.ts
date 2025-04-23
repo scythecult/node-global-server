@@ -3,14 +3,14 @@ import { StatusCodes } from 'http-status-codes';
 // import * as jose from 'jose'
 import { AppRoute } from '../../constants/common';
 import { validationMiddlewareBuilder } from '../../middlewares/validationMiddlewareBuilder';
-import { type DataBase } from '../../mocks/kekstagram';
+import { type DataBase } from '../../mocks/photorama';
 import {
   type CommentPayload,
   commentSchema,
   type LikePayload,
   likeSchema,
   routeParamsSchema,
-} from '../../schemas/kekstagram/schemas';
+} from '../../schemas/photorama/schemas';
 
 export const publicationsController = (appRouter: Router, service: DataBase) => {
   const route = Router();
@@ -20,6 +20,7 @@ export const publicationsController = (appRouter: Router, service: DataBase) => 
   route.get(AppRoute.ROOT, async (request: Request, response: Response) => {
     const publications = await service.getPublications();
 
+    // TODO Add 'data' field
     response.status(StatusCodes.OK).json(publications);
   });
 

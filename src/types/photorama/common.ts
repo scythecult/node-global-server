@@ -16,9 +16,9 @@ export type Publication = {
 
 export type User = {
   id: ReturnType<typeof crypto.randomUUID>;
-  name: string;
+  name?: string;
   email: string;
   password: string;
-  avatar: string;
-  subscribedUsers: string[];
+  avatar?: string;
+  subscribedUsers?: string[];
 };
