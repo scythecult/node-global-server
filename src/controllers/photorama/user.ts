@@ -3,59 +3,51 @@ import { StatusCodes } from 'http-status-codes';
 import { AppRoute, CookieName } from '../../constants/common';
 import { validationMiddlewareBuilder } from '../../middlewares/validationMiddlewareBuilder';
 import type { DataBase } from '../../mocks/photorama';
-import { type UserSignupPayload, userSignupSchema } from '../../schemas/photorama/schemas';
-import { hashPassword } from '../../utils/auth';
+import { type UserNotePayload, userNoteSchema } from '../../schemas/photorama/user';
+import type { TypedRequest } from '../../types/utils';
 
 export const userController = (appRouter: Router, service: DataBase) => {
   const route = Router();
 
-  appRouter.use(AppRoute.ACCOUNTS, route);
+  appRouter.use(AppRoute.USER, route);
 
   route.get(AppRoute.ROOT, async (request: Request, response: Response) => {
+    const sessionId = request.cookies[CookieName.USER_SESSION_ID];
+
+    if (!sessionId) {
+      response.status(StatusCodes.UNAUTHORIZED).json({ message: 'Unauthorized' });
+
+      return;
+    }
+
+    // Вместе с инфой о пользователе подгружать список его публикаций
+    // Обновить струкутуру данных пользователя
+    // - добавить поле 'publications'
+
     const users = service.getUsers();
     const userInfo = users[1];
 
     // response.cookie('cookie_check', 'true');
-    response.status(StatusCodes.OK).json(userInfo);
+    response.status(StatusCodes.OK).json({ message: 'Request reached', data: { userInfo } });
   });
 
-  // Verification route
-  route.post(AppRoute.LOGIN, async (request: Request, response: Response) => {
-    // TODO Check user
-    console.info(request.body, request.headers);
-    response.setHeader('Authorization', 'Bearer token');
-    response.status(StatusCodes.OK).json({ message: 'Successfully logged in!' });
-  });
-
-  // Signup route
   route.post(
-    AppRoute.SIGNUP,
-    validationMiddlewareBuilder({ bodySchema: userSignupSchema }),
-    async (request: Request, response: Response) => {
-      const { email, password }: UserSignupPayload = request.body;
-      const user = service.getUserByEmail(email);
-      console.info(request.body, request.headers);
+    AppRoute.NOTE,
+    validationMiddlewareBuilder({ bodySchema: userNoteSchema }),
+    async (request: TypedRequest<UserNotePayload>, response: Response) => {
+      const { userId, noteMessage } = request.body;
+      const targetUser = service.findUserById(userId);
 
-      if (user) {
-        response.status(StatusCodes.CONFLICT).json({ message: 'User already exists!' });
+      if (targetUser) {
+        const updatedUser = {
+          ...targetUser,
+          noteMessage,
+        };
 
-        return;
+        service.updateUser(updatedUser);
       }
 
-      // service.createUser({ email, password: await hashPassword(password) });
-
-      const sessionId = crypto.randomUUID();
-
-      response.cookie(CookieName.USER_SESSION_ID, sessionId, { path: '/' });
-      response.cookie('2', sessionId);
-      response.cookie('3', sessionId);
-      response.status(StatusCodes.OK).json({
-        message: 'User was successfully created!',
-        data: {
-          email,
-          password,
-        },
-      });
+      response.status(StatusCodes.OK).json({ message: 'Request reached!' });
     },
   );
 };

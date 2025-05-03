@@ -3,8 +3,6 @@ import { AppDataRoute, AppRoute, PhotoramaFilePath } from '../../constants/commo
 import { getRootToSrcPath } from '../../utils/path';
 
 export const resourcesController = (appRouter: Router) => {
-  console.log('path:', getRootToSrcPath(PhotoramaFilePath.PICTURES));
-
-  appRouter.use(AppDataRoute.PICTURES, express.static(getRootToSrcPath(PhotoramaFilePath.PICTURES)));
+  appRouter.use(AppDataRoute.USERS, express.static(getRootToSrcPath(PhotoramaFilePath.USERS)));
   appRouter.use(AppRoute.ROOT, express.static(getRootToSrcPath(PhotoramaFilePath.STATIC)));
 };

@@ -1,12 +1,12 @@
 export type Comment = {
-  id: ReturnType<typeof crypto.randomUUID>;
+  id: string | number;
   avatar: string;
   message: string;
   name: string;
 };
 
 export type Publication = {
-  id: number;
+  id: string | number;
   url: string;
   likes: number;
   comments: Comment[];
@@ -19,6 +19,8 @@ export type User = {
   name?: string;
   email: string;
   password: string;
+  noteMessage?: string;
   avatar?: string;
   subscribedUsers?: string[];
+  publications?: Publication[];
 };

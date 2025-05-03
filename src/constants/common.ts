@@ -14,11 +14,15 @@ export const AppRoute = {
   SIGNUP: '/signup',
   LOGIN: '/login',
   ACCOUNTS: '/accounts',
+  NOTE: '/note',
+  USERS: '/users',
 };
 
 export const AppDataRoute = {
   DATA: '/data',
   PICTURES: '/pictures',
+  FEED: '/feed',
+  USERS: '/users',
 };
 
 export const AppApiVersion = {
@@ -36,5 +40,7 @@ export const PHOTORAMA_URL = 'https://25.javascript.htmlacademy.pro/kekstagram/d
 
 export const PhotoramaFilePath = {
   PICTURES: '/data/photorama/pictures',
+  FEED: '/data/photorama/feed',
+  USERS: '/data/photorama/users',
   STATIC: '/data/photorama/static',
 };

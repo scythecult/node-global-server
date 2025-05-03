@@ -13,7 +13,7 @@ type ValidationMiddlewareOptions = {
 
 export const validationMiddlewareBuilder =
   (schema: ValidationMiddlewareOptions) => (request: Request, response: Response, next: NextFunction) => {
-    const { bodySchema, paramsSchema } = schema;
+    const { bodySchema, paramsSchema, querySchema } = schema;
 
     try {
       parseWithSchema({
@@ -26,6 +26,12 @@ export const validationMiddlewareBuilder =
         schema: paramsSchema,
         data: request.params,
         errorMessage: 'Params is requered',
+      });
+
+      parseWithSchema({
+        schema: querySchema,
+        data: request.query,
+        errorMessage: 'Query is requered',
       });
 
       next();

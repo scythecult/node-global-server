@@ -1,46 +1,63 @@
-import { type Request, type Response, Router } from 'express';
+import { type Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 // import * as jose from 'jose'
 import { AppRoute } from '../../constants/common';
 import { validationMiddlewareBuilder } from '../../middlewares/validationMiddlewareBuilder';
 import { type DataBase } from '../../mocks/photorama';
 import {
-  type CommentPayload,
-  commentSchema,
-  type LikePayload,
-  likeSchema,
-  routeParamsSchema,
-} from '../../schemas/photorama/schemas';
+  type PublicationsCommentPayload,
+  publicationsCommentSchema,
+  type PublicationsLikeParams,
+  publicationsLikeParamsSchema,
+  type PublicationsLikePayload,
+  publicationsLikeSchema,
+  type PublicationsRootQuery,
+  publicationsRootQuerySchema,
+} from '../../schemas/photorama/publications';
+import type { TypedQueryRequest, TypedRequest } from '../../types/utils';
 
 export const publicationsController = (appRouter: Router, service: DataBase) => {
   const route = Router();
 
   appRouter.use(AppRoute.PUBLICATIONS, route);
 
-  route.get(AppRoute.ROOT, async (request: Request, response: Response) => {
-    const publications = await service.getPublications();
+  route.get(
+    AppRoute.ROOT,
+    validationMiddlewareBuilder({ querySchema: publicationsRootQuerySchema }),
+    async (request: TypedQueryRequest<PublicationsRootQuery>, response: Response) => {
+      const { userName } = request.query;
 
-    // TODO Add 'data' field
-    response.status(StatusCodes.OK).json(publications);
-  });
+      // eslint-disable-next-line no-console
+      console.log({ userName });
+      // Найти несколько (>= 5) публикаций пользователей на которых подписан текущий пользователь
+      // Смешать со всеми публикациями приложения
+      // - публикации подписок вначале
+      // - на фронте подгружать лениво по скроллу
+      const subscribedUsersPublications = service.getSubscribedUsersPublications(userName);
+      // const publications = [...subscribedUsersPublications, ...(await service.getPublications())];
+
+      response.status(StatusCodes.OK).json({ data: { publications: subscribedUsersPublications } });
+    },
+  );
 
   route.post(
     `${AppRoute.LIKES}/:publicationId`,
-    validationMiddlewareBuilder({ paramsSchema: routeParamsSchema, bodySchema: likeSchema }),
-    async (request: Request, response: Response) => {
+    validationMiddlewareBuilder({ paramsSchema: publicationsLikeParamsSchema, bodySchema: publicationsLikeSchema }),
+    async (request: TypedRequest<PublicationsLikePayload, PublicationsLikeParams>, response: Response) => {
       const { publicationId } = request.params;
-      const { isLiked }: LikePayload = request.body;
+      const { isLiked } = request.body;
+
       const publications = await service.updatePublicationLikeStatus({ publicationId, isLiked });
 
-      response.status(StatusCodes.OK).json({ message: 'Request reached!', publications });
+      response.status(StatusCodes.OK).json({ message: 'Like updated!', data: { publications } });
     },
   );
 
   route.post(
     AppRoute.COMMENTS,
-    validationMiddlewareBuilder({ bodySchema: commentSchema }),
-    async (request: Request, response: Response) => {
-      const { publicationId, userId, message = '' }: CommentPayload = request.body;
+    validationMiddlewareBuilder({ bodySchema: publicationsCommentSchema }),
+    async (request: TypedRequest<PublicationsCommentPayload>, response: Response) => {
+      const { publicationId, userId, message = '' } = request.body;
 
       await service.createComment({ publicationId, userId, message });
 

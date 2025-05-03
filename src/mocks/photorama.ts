@@ -1,6 +1,7 @@
 import { PHOTORAMA_URL } from '../constants/common';
-import type { CommentPayload, LikePayload } from '../schemas/photorama/schemas';
+import type { PublicationsCommentPayload, PublicationsLikePayload } from '../schemas/photorama/publications';
 import type { Publication, User } from '../types/photorama/common';
+import { USER_PIROJOK_PUBLICATIONS, USER_SANYA_PUBLICATIONS } from './user';
 
 export type DataBase = {
   publications: Publication[];
@@ -9,10 +10,14 @@ export type DataBase = {
   setPublications: (publications: Publication[]) => void;
   getUsers: () => User[];
   setUsers: (users: User[]) => void;
-  createComment: (commentPayload: CommentPayload) => Promise<Publication[]>;
-  updatePublicationLikeStatus: (likePayload: LikePayload) => Promise<Publication[]>;
+  createComment: (commentPayload: PublicationsCommentPayload) => Promise<Publication[]>;
+  updatePublicationLikeStatus: (likePayload: PublicationsLikePayload) => Promise<Publication[]>;
   getUserByEmail: (email: string) => User | undefined;
+  getUserByName: (name: string) => User | undefined;
+  getSubscribedUsersPublications: (name: string) => Publication[];
   createUser: ({ password, email }: { password: string; email: string }) => void;
+  findUserById: (id: string) => User | undefined;
+  updateUser: (updatedUser: User) => void;
 };
 
 const DB: DataBase = {
@@ -20,24 +25,59 @@ const DB: DataBase = {
   users: [
     {
       id: crypto.randomUUID(),
-      name: '',
+      name: 'sanya',
       email: 'check@gmail.net',
       password: '1234',
-      avatar: '/',
-      subscribedUsers: ['user1', 'user2'],
+      noteMessage: 'bla bla',
+      avatar: 'http://localhost:9666/photorama/api/v1/users/sanya/feed/avatar.jpg',
+      subscribedUsers: ['pirojok', 'user2'],
+      publications: USER_SANYA_PUBLICATIONS,
     },
     {
       id: crypto.randomUUID(),
-      name: 'Pirojok',
+      name: 'pirojok',
       email: 'pampam@rutube.net',
       password: '4321',
-      avatar: '/',
-      subscribedUsers: ['user1', 'user2', 'user1', 'user1', 'user1'],
+      noteMessage: 'bla blabla blabla blabla blabla bla',
+      avatar: 'http://localhost:9666/photorama/api/v1/users/pirojok/feed/avatar.jpg',
+      subscribedUsers: ['sanya', 'user2', 'user1', 'user1', 'user1'],
+      publications: USER_PIROJOK_PUBLICATIONS,
     },
   ],
 
   getUserByEmail(email: string) {
     return this.users.find((user) => user.email === email);
+  },
+  getUserByName(name: string) {
+    return this.users.find((user) => user.name === name);
+  },
+
+  getSubscribedUsersPublications(name: string) {
+    if (this.publications.length) {
+      return this.publications;
+    }
+
+    const currentUser = this.getUserByName(name);
+    // TODO make recoursive
+    if (currentUser) {
+      const { subscribedUsers } = currentUser;
+
+      if (subscribedUsers) {
+        this.publications = subscribedUsers
+          .map((subscribedUser) => {
+            const user = this.getUserByName(subscribedUser);
+
+            if (user?.publications?.length) {
+              return user.publications;
+            }
+
+            return [];
+          })
+          .flat();
+      }
+    }
+
+    return this.publications;
   },
 
   createUser({ password, email }: { password: string; email: string }) {
@@ -48,6 +88,12 @@ const DB: DataBase = {
     });
   },
 
+  updateUser(updatedUser: User) {
+    const userIndex = this.users.findIndex((user) => user.id === updatedUser.id);
+    this.users[userIndex] = updatedUser;
+
+    return this.users[userIndex];
+  },
   async getPublications() {
     const rawResult = await fetch(PHOTORAMA_URL);
     const result: Publication[] = await rawResult.json();
@@ -59,11 +105,11 @@ const DB: DataBase = {
             userId: '',
             id: picture.id,
             isLiked: false,
-            url: 'http://localhost:9666/photorama/api/v1/pictures/1.jpg',
+            url: 'http://localhost:9666/photorama/api/v1/users/pirojok/feed/images/1.jpg',
             likes: picture.likes,
             comments: picture.comments.map((comment) => ({
               ...comment,
-              avatar: 'http://localhost:9666/photorama/api/v1/pictures/1.jpg',
+              avatar: 'http://localhost:9666/photorama/api/v1/users/pirojok/feed/images/1.jpg',
             })),
             description: picture.description,
           };
@@ -80,10 +126,13 @@ const DB: DataBase = {
   setUsers(users: User[]) {
     this.users = users;
   },
-  async createComment(commentPayload: CommentPayload) {
+  findUserById(id: string) {
+    return this.users.find((user) => user.id === id);
+  },
+  async createComment(commentPayload: PublicationsCommentPayload) {
     const { publicationId, userId, message } = commentPayload;
     const users = this.getUsers();
-    const currentPublicationIndex = this.publications.findIndex((publication) => +publication.id === +publicationId);
+    const currentPublicationIndex = this.publications.findIndex((publication) => publication.id === publicationId);
     const currentUser = users.find((user) => user.id === userId);
 
     if (currentPublicationIndex !== -1 && currentUser && currentUser.id) {
@@ -105,26 +154,13 @@ const DB: DataBase = {
 
     return this.publications;
   },
-  async updatePublicationLikeStatus({ publicationId, isLiked }: LikePayload) {
-    this.publications = this.publications.map((picture) => {
-      let newPublication = {
-        userId: '',
-        id: picture.id,
-        url: 'http://localhost:9666/photorama/api/v1/pictures/1.jpg',
-        isLiked: picture.isLiked,
-        likes: picture.likes,
-        comments: picture.comments.map((comment) => ({
-          ...comment,
-          avatar: 'http://localhost:9666/photorama/api/v1/pictures/1.jpg',
-        })),
-        description: picture.description,
-      };
-
-      if (+picture.id === +publicationId) {
-        newPublication = { ...newPublication, isLiked, likes: isLiked ? picture.likes + 1 : picture.likes - 1 };
+  async updatePublicationLikeStatus({ publicationId, isLiked }: PublicationsLikePayload) {
+    this.publications = this.publications.map((publication) => {
+      if (publication.id === publicationId) {
+        publication = { ...publication, isLiked, likes: isLiked ? publication.likes + 1 : publication.likes - 1 };
       }
 
-      return newPublication;
+      return publication;
     });
 
     return this.publications;
