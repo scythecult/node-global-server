@@ -1,45 +1,52 @@
-import { PHOTORAMA_URL } from '../constants/common';
+import { PHOTORAMA_URL } from '../constants/photorama/common';
 import type { PublicationsCommentPayload, PublicationsLikePayload } from '../schemas/photorama/publications';
-import type { Publication, User } from '../types/photorama/common';
+import type { CreateUserPayload, Publication, User } from '../types/photorama/common';
+import { createJWT, hashPassword } from '../utils/auth';
 import { USER_PIROJOK_PUBLICATIONS, USER_SANYA_PUBLICATIONS } from './user';
 
 export type DataBase = {
   publications: Publication[];
   users: User[];
-  getPublications: () => Promise<Publication[]>;
+  getPublications: () => Publication[];
+  getPublicationsOld?: () => Promise<Publication[]>;
   setPublications: (publications: Publication[]) => void;
   getUsers: () => User[];
   setUsers: (users: User[]) => void;
   createComment: (commentPayload: PublicationsCommentPayload) => Promise<Publication[]>;
-  updatePublicationLikeStatus: (likePayload: PublicationsLikePayload) => Promise<Publication[]>;
+  updatePublications: (likePayload: PublicationsLikePayload) => Promise<Publication[]>;
   getUserByEmail: (email: string) => User | undefined;
   getUserByName: (name: string) => User | undefined;
   getSubscribedUsersPublications: (name: string) => Publication[];
-  createUser: ({ password, email }: { password: string; email: string }) => void;
+  // TODO Make specific types
+  createUser: (payload: CreateUserPayload) => Promise<{ user: User; sessionId: string; token: string }>;
   findUserById: (id: string) => User | undefined;
-  updateUser: (updatedUser: User) => void;
+  updateUser: (updatedUser: User) => User;
 };
 
 const DB: DataBase = {
-  publications: [],
+  publications: [...USER_SANYA_PUBLICATIONS],
   users: [
     {
       id: crypto.randomUUID(),
-      name: 'sanya',
+      username: 'sanya',
       email: 'check@gmail.net',
       password: '1234',
-      noteMessage: 'bla bla',
-      avatar: 'http://localhost:9666/photorama/api/v1/users/sanya/feed/avatar.jpg',
+      fullname: 'Sanya',
+      birthdate: '2000-01-01',
+      note: { message: 'bla bla', auditory: 'subscribed' },
+      avatarUrl: 'http://localhost:9666/photorama/api/v1/users/sanya/feed/avatar.jpg',
       subscribedUsers: ['pirojok', 'user2'],
       publications: USER_SANYA_PUBLICATIONS,
     },
     {
       id: crypto.randomUUID(),
-      name: 'pirojok',
+      username: 'pirojok',
+      fullname: 'Sanya',
+      birthdate: '2000-01-01',
       email: 'pampam@rutube.net',
       password: '4321',
-      noteMessage: 'bla blabla blabla blabla blabla bla',
-      avatar: 'http://localhost:9666/photorama/api/v1/users/pirojok/feed/avatar.jpg',
+      note: { message: 'bla blabla blabla blabla blabla bla', auditory: 'friends' },
+      avatarUrl: 'http://localhost:9666/photorama/api/v1/users/pirojok/feed/avatar.jpg',
       subscribedUsers: ['sanya', 'user2', 'user1', 'user1', 'user1'],
       publications: USER_PIROJOK_PUBLICATIONS,
     },
@@ -48,19 +55,26 @@ const DB: DataBase = {
   getUserByEmail(email: string) {
     return this.users.find((user) => user.email === email);
   },
-  getUserByName(name: string) {
-    return this.users.find((user) => user.name === name);
+  getUserByName(username: string) {
+    return this.users.find((user) => user.username === username);
   },
 
+  getPublications() {
+    return this.publications;
+  },
+
+  /**
+   * @deprecated
+   */
   getSubscribedUsersPublications(name: string) {
     if (this.publications.length) {
       return this.publications;
     }
 
-    const currentUser = this.getUserByName(name);
+    const user = this.getUserByName(name);
     // TODO make recoursive
-    if (currentUser) {
-      const { subscribedUsers } = currentUser;
+    if (user) {
+      const { subscribedUsers } = user;
 
       if (subscribedUsers) {
         this.publications = subscribedUsers
@@ -80,21 +94,42 @@ const DB: DataBase = {
     return this.publications;
   },
 
-  createUser({ password, email }: { password: string; email: string }) {
-    this.users.push({
+  async createUser(user: CreateUserPayload) {
+    const { password } = user;
+
+    const newUser = {
       id: crypto.randomUUID(),
-      email,
-      password,
-    });
+      ...user,
+      // ALWAYS HASH PASSWORDS BEFORE ADD TO DB
+      password: await hashPassword(password),
+      noteMessage: '',
+      subscribedUsers: ['test1', 'test2'],
+      publications: [],
+    };
+
+    this.users.push(newUser);
+
+    // THEN RETURN PLAIN PASSWORD
+    newUser.password = password;
+
+    const sessionId = crypto.randomUUID();
+    const token = await createJWT(newUser.id);
+
+    return { user: newUser, sessionId, token };
   },
 
   updateUser(updatedUser: User) {
     const userIndex = this.users.findIndex((user) => user.id === updatedUser.id);
     this.users[userIndex] = updatedUser;
 
+    // TODO Remove password and other sensitive data
     return this.users[userIndex];
   },
-  async getPublications() {
+
+  /**
+   * @deprecated
+   */
+  async getPublicationsOld() {
     const rawResult = await fetch(PHOTORAMA_URL);
     const result: Publication[] = await rawResult.json();
 
@@ -129,21 +164,22 @@ const DB: DataBase = {
   findUserById(id: string) {
     return this.users.find((user) => user.id === id);
   },
+
   async createComment(commentPayload: PublicationsCommentPayload) {
-    const { publicationId, userId, message } = commentPayload;
+    const { id, userId, message } = commentPayload;
     const users = this.getUsers();
-    const currentPublicationIndex = this.publications.findIndex((publication) => publication.id === publicationId);
+    const currentPublicationIndex = this.publications.findIndex((publication) => publication.id === id);
     const currentUser = users.find((user) => user.id === userId);
 
     if (currentPublicationIndex !== -1 && currentUser && currentUser.id) {
-      const { avatar, name } = currentUser;
+      const { avatarUrl, username } = currentUser;
 
-      if (avatar && name) {
+      if (avatarUrl && username) {
         const newComment = {
           id: crypto.randomUUID(),
           message,
-          avatar,
-          name,
+          avatarUrl,
+          username,
         };
         const currentPublication = this.publications[currentPublicationIndex];
         currentPublication.comments.push(newComment);
@@ -154,9 +190,12 @@ const DB: DataBase = {
 
     return this.publications;
   },
-  async updatePublicationLikeStatus({ publicationId, isLiked }: PublicationsLikePayload) {
+
+  async updatePublications(likePayload: PublicationsLikePayload) {
+    const { id, isLiked } = likePayload;
+
     this.publications = this.publications.map((publication) => {
-      if (publication.id === publicationId) {
+      if (publication.id === id) {
         publication = { ...publication, isLiked, likes: isLiked ? publication.likes + 1 : publication.likes - 1 };
       }
 

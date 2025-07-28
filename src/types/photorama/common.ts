@@ -1,8 +1,8 @@
 export type Comment = {
   id: string | number;
-  avatar: string;
+  avatarUrl: string;
   message: string;
-  name: string;
+  username: string;
 };
 
 export type Publication = {
@@ -14,13 +14,28 @@ export type Publication = {
   isLiked: boolean;
 };
 
+export type Auditory = 'subscribed' | 'friends';
+
+export type Note = {
+  message: string;
+  auditory: Auditory;
+};
+
 export type User = {
   id: ReturnType<typeof crypto.randomUUID>;
-  name?: string;
+  avatarUrl: string;
   email: string;
   password: string;
-  noteMessage?: string;
-  avatar?: string;
+  username: string;
+  fullname: string;
+  birthdate: string;
+  note?: Note;
   subscribedUsers?: string[];
   publications?: Publication[];
+};
+
+export type CreateUserPayload = Omit<User, 'id'>;
+
+export type JwtUserPlayload = {
+  id: string;
 };

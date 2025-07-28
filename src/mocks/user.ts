@@ -16,10 +16,10 @@ export const USER_SANYA_PUBLICATIONS = [
     comments: [
       {
         id: 100,
-        avatar: 'img/avatar-1.svg',
+        avatarUrl: 'img/avatar-1.svg',
         message:
           'Я поскользнулся на банановой кожуре и уронил фотоаппарат на кота и у меня получилась фотография лучше. Разве это композиция?! Что это за композиция?! Лица у людей на фотке перекошены, как-будто их избивают. Как можно было поймать такой неудачный момент?! Я потерял из-за этой фотки семью, детей и кота. Они сказали что не разделяют моей любви к искусству и ушли к соседу.',
-        name: 'Николай',
+        username: 'Николай',
       },
     ],
     description: 'Как же круто тут кормят #food #foodgram #instafood #delicious #yummy',
@@ -32,15 +32,15 @@ export const USER_SANYA_PUBLICATIONS = [
     comments: [
       {
         id: 200,
-        avatar: 'img/avatar-1.svg',
+        avatarUrl: 'img/avatar-1.svg',
         message: 'Фокус размыт. Или это просто кто-то заляпал объектив?',
-        name: 'Николай',
+        username: 'Николай',
       },
       {
         id: 201,
-        avatar: 'img/avatar-5.svg',
+        avatarUrl: 'img/avatar-5.svg',
         message: 'Шоб я так жил!',
-        name: 'Тимур',
+        username: 'Тимур',
       },
     ],
     description: '#fun #party #cool #young',
@@ -65,10 +65,10 @@ export const USER_PIROJOK_PUBLICATIONS = [
     comments: [
       {
         id: 100,
-        avatar: 'img/avatar-1.svg',
+        avatarUrl: 'img/avatar-1.svg',
         message:
           'Я поскользнулся на банановой кожуре и уронил фотоаппарат на кота и у меня получилась фотография лучше. Разве это композиция?! Что это за композиция?! Лица у людей на фотке перекошены, как-будто их избивают. Как можно было поймать такой неудачный момент?! Я потерял из-за этой фотки семью, детей и кота. Они сказали что не разделяют моей любви к искусству и ушли к соседу.',
-        name: 'Николай',
+        username: 'Николай',
       },
     ],
     description: 'Как же круто тут кормят #food #foodgram #instafood #delicious #yummy',
@@ -81,15 +81,15 @@ export const USER_PIROJOK_PUBLICATIONS = [
     comments: [
       {
         id: 200,
-        avatar: 'img/avatar-1.svg',
+        avatarUrl: 'img/avatar-1.svg',
         message: 'Фокус размыт. Или это просто кто-то заляпал объектив?',
-        name: 'Николай',
+        username: 'Николай',
       },
       {
         id: 201,
-        avatar: 'img/avatar-5.svg',
+        avatarUrl: 'img/avatar-5.svg',
         message: 'Шоб я так жил!',
-        name: 'Тимур',
+        username: 'Тимур',
       },
     ],
     description: '#fun #party #cool #young',

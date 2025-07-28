@@ -85,6 +85,13 @@ export default tseslint.config(
           groups: [['^\\u0000', '^@?\\w', '^[^.]', '^\\.']],
         },
       ],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          caughtErrors: 'none',
+          argsIgnorePattern: '^_',
+        },
+      ],
 
       'unused-imports/no-unused-imports': 'error',
     },

@@ -2,12 +2,12 @@ import type { Request } from 'express';
 import type { ParamsDictionary, Query } from 'express-serve-static-core';
 export interface TypedRequest<
   Body,
-  Params extends ParamsDictionary = ParamsDictionary,
   QueryParams extends Query = Query,
+  Params extends ParamsDictionary = ParamsDictionary,
 > extends Request {
   body: Body;
-  params: Params;
   query: QueryParams;
+  params: Params;
 }
 
 export interface TypedQueryRequest<QueryParams extends Query = Query> extends Request {

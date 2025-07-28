@@ -3,17 +3,17 @@ import cors from 'cors';
 import express, { json, type Request, type Response, urlencoded } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import morgan from 'morgan';
-import { App, AppApiVersion, AppRoute } from './constants/common';
+import { CORS_ALLOWED_URL, UPLOAD_MAX_FILE_SIZE } from './constants/common';
+import { App, AppApiVersion, AppRoute } from './constants/photorama/common';
+import { errorMiddleware } from './middleware/errorMiddleware';
 import { apiRouter } from './routes/index';
 import { photoramaRouter } from './routes/photorama';
 
 const app = express();
 
-// TODO Check for CORS-policy and setup new settings
-app.use(cors({ origin: 'http://localhost:5173' }));
-// TODO Research about body size limit
-app.use(json());
-app.use(urlencoded({ extended: true }));
+app.use(cors({ origin: CORS_ALLOWED_URL }));
+app.use(json({ limit: UPLOAD_MAX_FILE_SIZE }));
+app.use(urlencoded({ extended: true, limit: UPLOAD_MAX_FILE_SIZE }));
 app.use(cookieParser());
 app.use(morgan('dev'));
 // TODO Add helmet
@@ -28,12 +28,13 @@ app.get(AppRoute.ROOT, apiRouter);
 
 app.use(`${AppRoute.PHOTORAMA}${AppApiVersion.V1}`, photoramaRouter);
 
-// TODO Add error handler
 app.use('*not-found', (request: Request, response: Response) => {
   console.info('Not found', request.originalUrl);
 
   response.status(StatusCodes.NOT_FOUND).json({ message: 'Not found' });
 });
+
+app.use(errorMiddleware);
 
 app.listen(App.GATEWAY_PORT, () => {
   console.info(`Server listening on port ${App.GATEWAY_PORT}`);

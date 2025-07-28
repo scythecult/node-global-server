@@ -1,53 +1,40 @@
-import { type Request, type Response, Router } from 'express';
+import { type NextFunction, type Request, type Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { AppRoute, CookieName } from '../../constants/common';
-import { validationMiddlewareBuilder } from '../../middlewares/validationMiddlewareBuilder';
-import type { DataBase } from '../../mocks/photorama';
+import { AppRoute, CookieName } from '../../constants/photorama/common';
+import { validationMiddlewareBuilder } from '../../middleware/validationMiddlewareBuilder';
 import { type UserNotePayload, userNoteSchema } from '../../schemas/photorama/user';
+import type { User } from '../../services/photorama/user';
 import type { TypedRequest } from '../../types/utils';
 
-export const userController = (appRouter: Router, service: DataBase) => {
+export const userController = (appRouter: Router, service: User) => {
   const route = Router();
 
   appRouter.use(AppRoute.USER, route);
 
-  route.get(AppRoute.ROOT, async (request: Request, response: Response) => {
-    const sessionId = request.cookies[CookieName.USER_SESSION_ID];
+  route.get(AppRoute.ROOT, async (request: Request, response: Response, next: NextFunction) => {
+    try {
+      const { cookies } = request;
+      const userToken = cookies[CookieName.USER_TOKEN];
+      const user = await service.getUser(userToken);
 
-    if (!sessionId) {
-      response.status(StatusCodes.UNAUTHORIZED).json({ message: 'Unauthorized' });
-
-      return;
+      response.status(StatusCodes.OK).json({ data: { user } });
+    } catch (error) {
+      next(error);
     }
-
-    // Вместе с инфой о пользователе подгружать список его публикаций
-    // Обновить струкутуру данных пользователя
-    // - добавить поле 'publications'
-
-    const users = service.getUsers();
-    const userInfo = users[1];
-
-    // response.cookie('cookie_check', 'true');
-    response.status(StatusCodes.OK).json({ message: 'Request reached', data: { userInfo } });
   });
 
   route.post(
     AppRoute.NOTE,
-    validationMiddlewareBuilder({ bodySchema: userNoteSchema }),
-    async (request: TypedRequest<UserNotePayload>, response: Response) => {
-      const { userId, noteMessage } = request.body;
-      const targetUser = service.findUserById(userId);
+    validationMiddlewareBuilder({ body: userNoteSchema }),
+    async (request: TypedRequest<UserNotePayload>, response: Response, next: NextFunction) => {
+      try {
+        const { userId, noteMessage, auditory } = request.body;
+        const { note } = await service.updateNoteMessage(userId, noteMessage, auditory);
 
-      if (targetUser) {
-        const updatedUser = {
-          ...targetUser,
-          noteMessage,
-        };
-
-        service.updateUser(updatedUser);
+        response.status(StatusCodes.OK).json({ data: { note } });
+      } catch (error) {
+        next(error);
       }
-
-      response.status(StatusCodes.OK).json({ message: 'Request reached!' });
     },
   );
 };

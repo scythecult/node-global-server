@@ -1,38 +1,43 @@
 import { z } from 'zod';
-
-const publicationId = z.string().min(1, { message: 'Publication ID is required' });
+import {
+  publicationCommentSchema,
+  publicationIdSchema,
+  publicationLikeSchema,
+  userIdSchema,
+  usernameSchema,
+} from './schemaEntities';
 
 export const publicationsSchema = z.strictObject({
-  userId: z.string(),
+  userId: userIdSchema,
   pictureBlob: z.string(),
   description: z.string(),
 });
 
 export type PublicationsPayload = z.infer<typeof publicationsSchema>;
 
-export const publicationsRootQuerySchema = z.strictObject({
-  userName: z.string(),
+export const publicationsQuerySchema = z.strictObject({
+  username: usernameSchema,
 });
 
-export type PublicationsRootQuery = z.infer<typeof publicationsRootQuerySchema>;
+export type PublicationsQuery = z.infer<typeof publicationsQuerySchema>;
 
 export const publicationsLikeSchema = z.strictObject({
-  publicationId,
-  isLiked: z.boolean(),
+  id: publicationIdSchema,
+  isLiked: publicationLikeSchema,
 });
 
 export type PublicationsLikePayload = z.infer<typeof publicationsLikeSchema>;
 
 export const publicationsCommentSchema = z.strictObject({
-  publicationId,
-  userId: z.string(),
-  message: z.string(),
+  id: publicationIdSchema,
+  userId: userIdSchema,
+  message: publicationCommentSchema,
 });
 
 export type PublicationsCommentPayload = z.infer<typeof publicationsCommentSchema>;
 
 export const publicationsLikeParamsSchema = z.strictObject({
-  publicationId,
+  id: publicationLikeSchema,
 });
 
 export type PublicationsLikeParams = z.infer<typeof publicationsLikeParamsSchema>;
